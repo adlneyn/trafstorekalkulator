@@ -19,6 +19,15 @@
         button {
             transition: all 0.2s ease-in-out;
         }
+        /* Hilangkan panah default pada input number agar tampilan lebih bersih */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
         /* ========================================= */
         /* ======== AKHIR BAGIAN CUSTOM CSS ======== */
         /* ========================================= */
@@ -53,12 +62,28 @@
                 </div>
             </div>
 
-            <!-- Jumlah Grup -->
+            <!-- Jumlah Grup (Input Ketik Manual Min 10 - Max 1000) -->
             <div>
-                <label class="block text-sm font-medium text-slate-300 mb-2">Jumlah Grup</label>
-                <select id="select-grup" onchange="hitungHarga()" class="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500">
-                    <!-- Diisi otomatis via JavaScript -->
-                </select>
+                <div class="flex justify-between items-center mb-2">
+                    <label for="input-grup" class="block text-sm font-medium text-slate-300">Jumlah Grup</label>
+                    <span class="text-xs text-slate-400">Min: 10 • Max: 1.000</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="ubahGrup(-10)" class="px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 hover:bg-slate-600 hover:border-indigo-500 font-bold text-slate-200 focus:outline-none select-none" title="Kurangi 10">-10</button>
+                    <input 
+                        type="number" 
+                        id="input-grup" 
+                        min="10" 
+                        max="1000" 
+                        value="50" 
+                        placeholder="10 - 1000"
+                        oninput="handleInputGrup()" 
+                        onblur="validasiGrupBlur()"
+                        class="w-full text-center font-semibold text-lg bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-indigo-500 transition-colors"
+                    >
+                    <button type="button" onclick="ubahGrup(10)" class="px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 hover:bg-slate-600 hover:border-indigo-500 font-bold text-slate-200 focus:outline-none select-none" title="Tambah 10">+10</button>
+                </div>
+                <p id="grup-warning" class="text-xs text-amber-400 mt-1.5 hidden">Jumlah grup harus antara 10 hingga 1.000.</p>
             </div>
 
             <!-- Durasi Hari -->
@@ -118,7 +143,7 @@
                     </div>
 
                     <!-- Fee 1821+ (+100) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl sm:col-span-2">
+                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
                         <div>
                             <span class="text-sm font-medium text-slate-200">Fee 1821+</span>
                             <span class="block text-xs text-indigo-400">+100</span>
@@ -127,20 +152,17 @@
                             <div id="toggle-fee1821" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
                         </button>
                     </div>
-                </div>
-            </div>
 
-            <!-- Fitur Potongan -->
-            <div class="pt-4 border-t border-slate-700">
-                <label class="block text-sm font-medium text-slate-300 mb-3">Diskon / Potongan Khusus</label>
-                <div class="flex items-center justify-between bg-rose-900/20 border border-rose-800/50 px-4 py-3 rounded-xl">
-                    <div>
-                        <span class="text-sm font-medium text-rose-300">Potong Gaji 20%</span>
-                        <span class="block text-xs text-slate-400">Kurangi 20% dari total tagihan akhir</span>
+                    <!-- Record (+100) -->
+                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
+                        <div>
+                            <span class="text-sm font-medium text-slate-200">Record</span>
+                            <span class="block text-xs text-indigo-400">+100</span>
+                        </div>
+                        <button type="button" id="addon-record" onclick="toggleAddon('record')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
+                            <div id="toggle-record" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
+                        </button>
                     </div>
-                    <button type="button" id="btn-potongGaji" onclick="togglePotongGaji()" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shadow-inner">
-                        <div id="toggle-potongGaji" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
-                    </button>
                 </div>
             </div>
 
@@ -196,7 +218,9 @@
         let currentMode = 'lpm'; // Mode awal 'lpm' atau 'lpfp'
         let currentFreq = 1;     // Frekuensi awal 1x sebar
         let currentHari = 1;     // Durasi awal 1 hari
-        let isPotongGaji = false; // Status potongan gaji
+
+        const MIN_GRUP = 10;
+        const MAX_GRUP = 1000;
 
         // Status awal semua Add-on (false = Off)
         let addonsState = {
@@ -204,7 +228,8 @@
             store: false,
             berfoto: false,
             bervideo: false,
-            fee1821: false
+            fee1821: false,
+            record: false
         };
 
         // Biaya tambahan dari masing-masing add-on
@@ -213,19 +238,66 @@
             store: 100,
             berfoto: 25,
             bervideo: 50,
-            fee1821: 100
+            fee1821: 100,
+            record: 100
         };
 
-        // Daftar pilihan grup dari 50 sampai 1.000
-        const grupList = [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000];
+        // Daftar pilihan grup referensi di modal tabel (dari 10 sampai 1.000)
+        const grupList = [10, 20, 30, 40, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000];
 
-        const selectGrup = document.getElementById('select-grup');
-        grupList.forEach(g => {
-            let opt = document.createElement('option');
-            opt.value = g;
-            opt.textContent = g;
-            selectGrup.appendChild(opt);
-        });
+        const inputGrup = document.getElementById('input-grup');
+        const grupWarning = document.getElementById('grup-warning');
+
+        // Menangani pengetikan langsung pada kolom Jumlah Grup
+        function handleInputGrup() {
+            let val = parseInt(inputGrup.value);
+            
+            if (isNaN(val) || val < MIN_GRUP || val > MAX_GRUP) {
+                grupWarning.classList.remove('hidden');
+                inputGrup.classList.add('border-amber-500');
+                inputGrup.classList.remove('border-slate-600');
+            } else {
+                grupWarning.classList.add('hidden');
+                inputGrup.classList.remove('border-amber-500');
+                inputGrup.classList.add('border-slate-600');
+            }
+
+            // Tetap hitung dengan angka ter-clamp agar hasil kalkulator selalu valid
+            hitungHarga();
+        }
+
+        // Otomatis menyesuaikan angka ke batas min/max saat pengguna selesai mengetik (keluar dari input)
+        function validasiGrupBlur() {
+            let val = parseInt(inputGrup.value);
+            if (isNaN(val) || val < MIN_GRUP) {
+                val = MIN_GRUP;
+            } else if (val > MAX_GRUP) {
+                val = MAX_GRUP;
+            }
+            inputGrup.value = val;
+            grupWarning.classList.add('hidden');
+            inputGrup.classList.remove('border-amber-500');
+            inputGrup.classList.add('border-slate-600');
+            hitungHarga();
+        }
+
+        // Fungsi tombol cepat -10 / +10
+        function ubahGrup(delta) {
+            let current = parseInt(inputGrup.value) || MIN_GRUP;
+            let nextVal = current + delta;
+            if (nextVal < MIN_GRUP) nextVal = MIN_GRUP;
+            if (nextVal > MAX_GRUP) nextVal = MAX_GRUP;
+            inputGrup.value = nextVal;
+            validasiGrupBlur();
+        }
+
+        // Mengambil nilai grup yang valid (10 - 1000) untuk perhitungan
+        function getValidGrup() {
+            let val = parseInt(inputGrup.value);
+            if (isNaN(val) || val < MIN_GRUP) return MIN_GRUP;
+            if (val > MAX_GRUP) return MAX_GRUP;
+            return val;
+        }
 
         // Inisialisasi tombol pilihan Hari (1 sampai 7)
         const hariContainer = document.getElementById('hari-container');
@@ -277,31 +349,13 @@
             hitungHarga();
         }
 
-        function togglePotongGaji() {
-            isPotongGaji = !isPotongGaji;
-            const btn = document.getElementById('btn-potongGaji');
-            const toggle = document.getElementById('toggle-potongGaji');
-            
-            if (isPotongGaji) {
-                btn.classList.remove('bg-slate-600');
-                btn.classList.add('bg-rose-600'); // Menggunakan warna merah/rose agar beda dengan Add-on
-                toggle.classList.add('translate-x-6');
-            } else {
-                btn.classList.remove('bg-rose-600');
-                btn.classList.add('bg-slate-600');
-                toggle.classList.remove('translate-x-6');
-            }
-            hitungHarga();
-        }
-
         function getBaseValue(grup, hari, mode) {
             let base1Hari = 0;
             if (mode === 'lpm') {
-                // LPM NEW PRICE: 50 -> 80, 100 -> 130, 150 -> 180 (Formula: grup + 30)
+                // LPM NEW PRICE: Formula: grup + 30
                 base1Hari = grup + 30; 
             } else {
-                // LPFP NEW PRICE: 50 -> 100, 100 -> 200, 200 -> 400 (Formula: grup * 2)
-                // Sesuai price list, ada pengecualian untuk 150 LPFP = Rp350
+                // LPFP NEW PRICE: Formula: grup * 2 (pengecualian 150 LPFP = 350)
                 if (grup === 150) {
                     base1Hari = 350;
                 } else {
@@ -315,7 +369,7 @@
 
         // Fungsi utama menghitung total harga akhir
         function hitungHarga() {
-            const grup = parseInt(selectGrup.value);
+            const grup = getValidGrup();
             const hari = currentHari;
             const freq = currentFreq;
 
@@ -338,12 +392,6 @@
 
             let hargaFinal = totalNilai + totalAddonFee;
 
-            // Logika Potongan Gaji 20%
-            if (isPotongGaji) {
-                // Menghitung diskon 20% (menyisakan 80% dari total)
-                hargaFinal = Math.round(hargaFinal * 0.8);
-            }
-
             // Tampilkan hasil format angka ke dalam elemen HTML
             document.getElementById('result-price').textContent = hargaFinal.toLocaleString('id-ID');
             
@@ -353,10 +401,6 @@
             if (activeAddonsList.length > 0) {
                 detailText += ` • Add-on: ${activeAddonsList.join(', ')}`;
             }
-            
-            if (isPotongGaji) {
-                detailText += ` • (Diskon Gaji 20% Diterapkan)`;
-            }
 
             document.getElementById('result-detail').textContent = detailText;
         }
@@ -365,7 +409,6 @@
             const modal = document.getElementById('modal-table');
             modal.classList.toggle('hidden');
             if(!modal.classList.contains('hidden')) {
-                // Memperbaiki string interpolation yang rusak di template sebelumnya
                 document.getElementById('modal-title-text').textContent = `Tabel Tarif Referensi (${currentMode.toUpperCase()} - ${currentFreq}× Sebar)`;
                 populasiTabel();
             }
@@ -381,7 +424,6 @@
 
                 for(let h = 1; h <= 7; h++) {
                     let val = getBaseValue(g, h, currentMode) * currentFreq;
-                    // Tabel referensi menampilkan harga normal, tidak termasuk potongan 20% agar jadi rujukan harga asli
                     html += `<td class="p-4">${val.toLocaleString('id-ID')}</td>`;
                 }
                 tr.innerHTML = html;

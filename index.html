@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Harga Tebar LPM & LPFP</title>
+    <title>Kalkulator Harga Tebar LPM & LPFP (Sistem Sesi)</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         /* ========================================= */
@@ -36,11 +36,10 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
 
-    <div class="w-full max-w-xl bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 md:p-8 my-8">
+    <div class="w-full max-w-2xl bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 md:p-8 my-6">
         
         <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold text-indigo-400">Kalkulator Tarif Harga Tebar</h1>
-            <p class="text-slate-400 text-sm mt-1">Pilih Mode Tarif (LPM / LPFP), Frekuensi, Grup, Durasi, dan Add-on Opsional.</p>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-100">Kalkulator Tarif Harga Tebar</h1>
         </div>
 
         <div class="space-y-5">
@@ -53,13 +52,26 @@
                 </div>
             </div>
 
-            <!-- Frekuensi Sebar / Hari -->
+            <!-- Frekuensi Sebar / Sesi per Hari -->
             <div>
-                <label class="block text-sm font-medium text-slate-300 mb-2">Frekuensi Sebar / Hari</label>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-medium text-slate-300">Jumlah Sesi per Hari (Frekuensi Sebar)</label>
+                    <span class="text-xs text-indigo-400 font-medium" id="badge-total-sesi">Total: 1 Sesi</span>
+                </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <button type="button" onclick="setFrekuensi(1)" id="btn-freq-1" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">1× Sebar</button>
-                    <button type="button" onclick="setFrekuensi(2)" id="btn-freq-2" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">2× Sebar</button>
-                    <button type="button" onclick="setFrekuensi(3)" id="btn-freq-3" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">3× Sebar</button>
+                    <button type="button" onclick="setFrekuensi(1)" id="btn-freq-1" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">1 Sesi / Hari</button>
+                    <button type="button" onclick="setFrekuensi(2)" id="btn-freq-2" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">2 Sesi / Hari</button>
+                    <button type="button" onclick="setFrekuensi(3)" id="btn-freq-3" class="freq-btn py-3 px-4 rounded-xl border border-slate-600 bg-slate-700 font-semibold text-sm transition hover:border-indigo-500 focus:outline-none">3 Sesi / Hari</button>
+                </div>
+            </div>
+
+            <!-- Durasi Hari (1 - 7 Hari) -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-medium text-slate-300">Durasi Pengerjaan (Hari)</label>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 md:gap-2" id="hari-container">
+                    <!-- Diisi otomatis via JavaScript -->
                 </div>
             </div>
 
@@ -87,81 +99,106 @@
                 <p id="grup-warning" class="text-xs text-amber-400 mt-1.5 hidden">Jumlah grup harus antara 10 hingga 1.000.</p>
             </div>
 
-            <!-- Durasi Hari -->
-            <div>
-                <label class="block text-sm font-medium text-slate-300 mb-2">Durasi (Hari)</label>
-                <div class="grid grid-cols-7 gap-1 md:gap-2" id="hari-container">
-                    <!-- Diisi otomatis via JavaScript -->
-                </div>
-            </div>
-
             <!-- Fitur Tambahan (Add-on) -->
             <div class="pt-4 border-t border-slate-700">
-                <label class="block text-sm font-medium text-slate-300 mb-3">Fitur Tambahan (Add-on)</label>
+                <div class="flex items-center justify-between mb-3">
+                    <label class="block text-sm font-medium text-slate-300">Fitur Tambahan (Add-on)</label>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Inrush (+100) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
-                        <div>
-                            <span class="text-sm font-medium text-slate-200">Inrush</span>
-                            <span class="block text-xs text-indigo-400">+100</span>
+                    <!-- FOTO (+50 / sesi) -->
+                    <div class="flex flex-col justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-semibold text-slate-200">Foto (Berfoto)</span>
+                                </div>
+                                <span class="block text-xs text-indigo-400 mt-0.5">+50 × <span class="sesi-label">1</span> sesi = <strong id="preview-foto" class="text-slate-200">50</strong></span>
+                            </div>
+                            <button type="button" id="addon-foto" onclick="toggleAddon('foto')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
+                                <div id="toggle-foto" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
+                            </button>
                         </div>
-                        <button type="button" id="addon-inrush" onclick="toggleAddon('inrush')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
-                            <div id="toggle-inrush" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
-                        </button>
                     </div>
 
-                    <!-- Store (+100) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
-                        <div>
-                            <span class="text-sm font-medium text-slate-200">Store</span>
-                            <span class="block text-xs text-indigo-400">+100</span>
+                    <!-- RECORD (+100 / sesi) -->
+                    <div class="flex flex-col justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-semibold text-slate-200">Record</span>
+                                </div>
+                                <span class="block text-xs text-indigo-400 mt-0.5">+100 × <span class="sesi-label">1</span> sesi = <strong id="preview-record" class="text-slate-200">100</strong></span>
+                            </div>
+                            <button type="button" id="addon-record" onclick="toggleAddon('record')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
+                                <div id="toggle-record" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
+                            </button>
                         </div>
-                        <button type="button" id="addon-store" onclick="toggleAddon('store')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
+                    </div>
+
+                    <!-- INRUSH (+100 / sesi yang memenuhi ketentuan) -->
+                    <div class="sm:col-span-2 flex flex-col justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-semibold text-slate-200">Inrush</span>
+                                </div>
+                                <span class="block text-xs text-indigo-400 mt-0.5">+100 × <span id="inrush-sesi-count">1</span> sesi memenuhi syarat = <strong id="preview-inrush" class="text-slate-200">100</strong></span>
+                            </div>
+                            <button type="button" id="addon-inrush" onclick="toggleAddon('inrush')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
+                                <div id="toggle-inrush" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
+                            </button>
+                        </div>
+                        
+                        <!-- Pengaturan Sesi Khusus Inrush (Opsional jika tidak semua sesi inrush) -->
+                        <div id="inrush-custom-box" class="hidden mt-3 pt-2.5 border-t border-slate-600/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="inrush-all-sessions" checked onchange="toggleInrushAll()" class="rounded border-slate-500 bg-slate-800 text-indigo-500 focus:ring-indigo-500">
+                                <span>Semua sesi memenuhi ketentuan Inrush (<span class="sesi-label">1</span> sesi)</span>
+                            </label>
+                            <div id="inrush-manual-input-wrap" class="hidden flex items-center gap-2">
+                                <span class="text-slate-400">Sesi Inrush:</span>
+                                <input type="number" id="input-inrush-sesi" min="1" max="21" value="1" oninput="hitungHarga()" class="w-16 text-center bg-slate-800 border border-slate-500 rounded-lg py-1 px-2 text-slate-100 font-semibold focus:outline-none focus:border-indigo-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Store (+100 ketentuan lama) -->
+                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-medium text-slate-200">Store</span>
+                            </div>
+                            <span class="block text-xs text-indigo-400 mt-0.5">+100</span>
+                        </div>
+                        <button type="button" id="addon-store" onclick="toggleAddon('store')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
                             <div id="toggle-store" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
                         </button>
                     </div>
 
-                    <!-- Berfoto (+25) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
+                    <!-- Bervideo (+50 ketentuan lama) -->
+                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
                         <div>
-                            <span class="text-sm font-medium text-slate-200">Berfoto</span>
-                            <span class="block text-xs text-indigo-400">+25</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-medium text-slate-200">Bervideo</span>
+                            </div>
+                            <span class="block text-xs text-indigo-400 mt-0.5">+50</span>
                         </div>
-                        <button type="button" id="addon-berfoto" onclick="toggleAddon('berfoto')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
-                            <div id="toggle-berfoto" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
-                        </button>
-                    </div>
-
-                    <!-- Bervideo (+50) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
-                        <div>
-                            <span class="text-sm font-medium text-slate-200">Bervideo</span>
-                            <span class="block text-xs text-indigo-400">+50</span>
-                        </div>
-                        <button type="button" id="addon-bervideo" onclick="toggleAddon('bervideo')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
+                        <button type="button" id="addon-bervideo" onclick="toggleAddon('bervideo')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
                             <div id="toggle-bervideo" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
                         </button>
                     </div>
 
-                    <!-- Fee 1821+ (+100) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
+                    <!-- Fee 1821+ (+100 ketentuan lama) -->
+                    <div class="sm:col-span-2 flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-3 rounded-xl">
                         <div>
-                            <span class="text-sm font-medium text-slate-200">Fee 1821+</span>
-                            <span class="block text-xs text-indigo-400">+100</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-medium text-slate-200">Fee 1821+</span>
+                            </div>
+                            <span class="block text-xs text-indigo-400 mt-0.5">+100</span>
                         </div>
-                        <button type="button" id="addon-fee1821" onclick="toggleAddon('fee1821')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
+                        <button type="button" id="addon-fee1821" onclick="toggleAddon('fee1821')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none shrink-0">
                             <div id="toggle-fee1821" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
-                        </button>
-                    </div>
-
-                    <!-- Record (+100) -->
-                    <div class="flex items-center justify-between bg-slate-700/50 border border-slate-600 px-4 py-2.5 rounded-xl">
-                        <div>
-                            <span class="text-sm font-medium text-slate-200">Record</span>
-                            <span class="block text-xs text-indigo-400">+100</span>
-                        </div>
-                        <button type="button" id="addon-record" onclick="toggleAddon('record')" class="w-12 h-6 flex items-center bg-slate-600 rounded-full p-1 transition duration-300 focus:outline-none">
-                            <div id="toggle-record" class="bg-white w-4 h-4 rounded-full shadow-md transform transition duration-300"></div>
                         </button>
                     </div>
                 </div>
@@ -170,22 +207,34 @@
         </div>
 
         <!-- Bagian Hasil Total -->
-        <div class="mt-8 bg-slate-900/60 border border-indigo-500/30 rounded-2xl p-5 text-center shadow-inner">
-            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Estimasi Harga Total</span>
-            <div id="result-price" class="text-3xl md:text-5xl font-extrabold text-emerald-400 mt-2 tracking-tight">0</div>
-            <div id="result-detail" class="text-xs text-slate-400 mt-3 leading-relaxed">-</div>
+        <div class="mt-8 bg-slate-900/70 border border-indigo-500/30 rounded-2xl p-5 shadow-inner">
+            <div class="text-center">
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Estimasi Harga Total Job</span>
+                <div id="result-price" class="text-3xl md:text-5xl font-extrabold text-emerald-400 mt-2 tracking-tight">0</div>
+                <div id="result-detail" class="text-xs text-slate-400 mt-3 leading-relaxed">-</div>
+            </div>
+
+            <!-- Rincian Perhitungan (Transparan & Anti Perhitungan Ganda) -->
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300" id="breakdown-container">
+                <!-- Diisi otomatis via JavaScript -->
+            </div>
         </div>
 
-        <div class="mt-6 text-center">
-            <button onclick="toggleTable()" class="text-sm text-indigo-400 hover:text-indigo-300 hover:underline focus:outline-none font-medium transition-colors">Lihat Tabel Referensi Tarif Lengkap</button>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <button onclick="copyRincian()" class="text-xs bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 px-4 py-2 rounded-xl font-medium transition">Salin Rincian Tarif</button>
+            <button onclick="toggleTable()" class="text-sm text-indigo-400 hover:text-indigo-300 hover:underline focus:outline-none font-medium transition-colors">Lihat Tabel Referensi Tarif Dasar</button>
         </div>
+        <div id="copy-toast" class="hidden text-center text-xs text-emerald-400 mt-2 font-medium">Rincian berhasil disalin ke clipboard!</div>
     </div>
 
     <!-- Modal Tabel Referensi -->
     <div id="modal-table" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50 transition-opacity">
         <div class="bg-slate-800 border border-slate-700 w-full max-w-4xl max-h-[85vh] rounded-2xl flex flex-col p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 id="modal-title-text" class="text-lg font-bold text-slate-200">Tabel Tarif Lengkap</h3>
+                <div>
+                    <h3 id="modal-title-text" class="text-lg font-bold text-slate-200">Tabel Tarif Dasar Lengkap</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Harga dasar sebelum penambahan add-on per sesi / flat.</p>
+                </div>
                 <button onclick="toggleTable()" class="text-slate-400 hover:text-white text-3xl font-light leading-none focus:outline-none">&times;</button>
             </div>
             <div class="overflow-x-auto flex-1 border border-slate-700 rounded-xl bg-slate-900/50">
@@ -217,30 +266,33 @@
         // =========================================
 
         let currentMode = 'lpm'; // Mode awal 'lpm' atau 'lpfp'
-        let currentFreq = 1;     // Frekuensi awal 1x sebar
-        let currentHari = 1;     // Durasi awal 1 hari
+        let currentFreq = 1;     // Sesi per hari (1, 2, atau 3)
+        let currentHari = 1;     // Durasi hari (1 sampai 7)
 
         const MIN_GRUP = 10;
         const MAX_GRUP = 1000;
 
         // Status awal semua Add-on (false = Off)
         let addonsState = {
-            inrush: false,
-            store: false,
-            berfoto: false,
-            bervideo: false,
-            fee1821: false,
-            record: false
+            foto: false,     // Baru: 50 per sesi
+            record: false,   // Baru: 100 per sesi
+            inrush: false,   // Baru: 100 per sesi yang memenuhi ketentuan
+            store: false,    // Lama: 100
+            bervideo: false, // Lama: 50
+            fee1821: false   // Lama: 100
         };
 
-        // Biaya tambahan dari masing-masing add-on
-        const addonFees = {
-            inrush: 100,
+        // Nominal fee per satuan (sesi untuk foto/record/inrush, flat untuk ketentuan lama)
+        const sessionAddonRates = {
+            foto: 50,
+            record: 100,
+            inrush: 100
+        };
+
+        const flatAddonFees = {
             store: 100,
-            berfoto: 25,
             bervideo: 50,
-            fee1821: 100,
-            record: 100
+            fee1821: 100
         };
 
         // Daftar pilihan grup referensi di modal tabel (dari 10 sampai 1.000)
@@ -252,7 +304,6 @@
         // Menangani pengetikan langsung pada kolom Jumlah Grup
         function handleInputGrup() {
             let val = parseInt(inputGrup.value);
-            
             if (isNaN(val) || val < MIN_GRUP || val > MAX_GRUP) {
                 grupWarning.classList.remove('hidden');
                 inputGrup.classList.add('border-amber-500');
@@ -262,19 +313,14 @@
                 inputGrup.classList.remove('border-amber-500');
                 inputGrup.classList.add('border-slate-600');
             }
-
-            // Tetap hitung dengan angka ter-clamp agar hasil kalkulator selalu valid
             hitungHarga();
         }
 
-        // Otomatis menyesuaikan angka ke batas min/max saat pengguna selesai mengetik (keluar dari input)
+        // Otomatis menyesuaikan angka ke batas min/max saat pengguna selesai mengetik
         function validasiGrupBlur() {
             let val = parseInt(inputGrup.value);
-            if (isNaN(val) || val < MIN_GRUP) {
-                val = MIN_GRUP;
-            } else if (val > MAX_GRUP) {
-                val = MAX_GRUP;
-            }
+            if (isNaN(val) || val < MIN_GRUP) val = MIN_GRUP;
+            else if (val > MAX_GRUP) val = MAX_GRUP;
             inputGrup.value = val;
             grupWarning.classList.add('hidden');
             inputGrup.classList.remove('border-amber-500');
@@ -292,7 +338,7 @@
             validasiGrupBlur();
         }
 
-        // Mengambil nilai grup yang valid (10 - 1000) untuk perhitungan
+        // Mengambil nilai grup yang valid (10 - 1000)
         function getValidGrup() {
             let val = parseInt(inputGrup.value);
             if (isNaN(val) || val < MIN_GRUP) return MIN_GRUP;
@@ -302,11 +348,11 @@
 
         // Inisialisasi tombol pilihan Hari (1 sampai 7)
         const hariContainer = document.getElementById('hari-container');
-        for(let i = 1; i <= 7; i++) {
+        for (let i = 1; i <= 7; i++) {
             let btn = document.createElement('button');
             btn.type = 'button';
             btn.id = `btn-hari-${i}`;
-            btn.className = `hari-btn py-2 px-1 rounded-xl border border-slate-600 bg-slate-700 text-xs font-semibold transition hover:border-indigo-500 focus:outline-none`;
+            btn.className = `hari-btn py-2.5 px-1 rounded-xl border border-slate-600 bg-slate-700 text-xs font-semibold transition hover:border-indigo-500 focus:outline-none`;
             btn.textContent = `${i} H`;
             btn.onclick = () => setHari(i);
             hariContainer.appendChild(btn);
@@ -347,25 +393,62 @@
                 btn.classList.add('bg-slate-600');
                 toggle.classList.remove('translate-x-6');
             }
+
+            if (name === 'inrush') {
+                const box = document.getElementById('inrush-custom-box');
+                if (addonsState.inrush) {
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            }
+
             hitungHarga();
         }
 
+        function toggleInrushAll() {
+            const isAll = document.getElementById('inrush-all-sessions').checked;
+            const manualWrap = document.getElementById('inrush-manual-input-wrap');
+            const totalSesi = currentHari * currentFreq;
+
+            if (isAll) {
+                manualWrap.classList.add('hidden');
+            } else {
+                manualWrap.classList.remove('hidden');
+                const inputInrush = document.getElementById('input-inrush-sesi');
+                inputInrush.max = totalSesi;
+                if (parseInt(inputInrush.value) > totalSesi || isNaN(parseInt(inputInrush.value))) {
+                    inputInrush.value = totalSesi;
+                }
+            }
+            hitungHarga();
+        }
+
+        // Menghitung tarif dasar berdasarkan mode, grup, dan durasi hari
         function getBaseValue(grup, hari, mode) {
             let base1Hari = 0;
             if (mode === 'lpm') {
-                // LPM NEW PRICE: Formula: grup + 30
+                // LPM: grup + 30
                 base1Hari = grup + 30; 
             } else {
-                // LPFP NEW PRICE: Formula: grup * 2 (pengecualian 150 LPFP = 350)
-                if (grup === 150) {
-                    base1Hari = 350;
-                } else {
-                    base1Hari = grup * 2;
-                }
+                // LPFP: grup * 2 (pengecualian 150 LPFP = 350)
+                base1Hari = (grup === 150) ? 350 : (grup * 2);
             }
-            
-            // Berlaku kelipatan durasi hari (hingga 7 hari)
             return base1Hari * hari;
+        }
+
+        // Mendapatkan jumlah sesi Inrush yang memenuhi ketentuan
+        function getValidInrushSesi(totalSesi) {
+            if (!addonsState.inrush) return 0;
+            const isAll = document.getElementById('inrush-all-sessions').checked;
+            if (isAll) return totalSesi;
+
+            const inputInrush = document.getElementById('input-inrush-sesi');
+            inputInrush.max = totalSesi;
+            let val = parseInt(inputInrush.value);
+            if (isNaN(val) || val < 1) return 1;
+            if (val > totalSesi) return totalSesi;
+            return val;
         }
 
         // Fungsi utama menghitung total harga akhir
@@ -373,44 +456,130 @@
             const grup = getValidGrup();
             const hari = currentHari;
             const freq = currentFreq;
+            
+            // Rumus Utama: Total sesi = Jumlah hari × Jumlah sesi per hari
+            const totalSesi = hari * freq;
 
-            let hargaDasarPerHari = getBaseValue(grup, hari, currentMode);
-            let totalNilai = hargaDasarPerHari * freq;
+            // Update tampilan informasi sesi secara real-time
+            document.getElementById('badge-total-sesi').textContent = `Total: ${totalSesi} Sesi`;
+            document.querySelectorAll('.sesi-label').forEach(el => el.textContent = totalSesi);
 
-            // Tambahkan fee add-on jika saklar aktif (On)
-            let totalAddonFee = 0;
+            // Update pratinjau nominal fee per sesi pada kartu add-on
+            const feeFoto = addonsState.foto ? sessionAddonRates.foto * totalSesi : 0;
+            const feeRecord = addonsState.record ? sessionAddonRates.record * totalSesi : 0;
+            const sesiInrushValid = getValidInrushSesi(totalSesi);
+            const feeInrush = addonsState.inrush ? sessionAddonRates.inrush * sesiInrushValid : 0;
+
+            document.getElementById('preview-foto').textContent = (sessionAddonRates.foto * totalSesi).toLocaleString('id-ID');
+            document.getElementById('preview-record').textContent = (sessionAddonRates.record * totalSesi).toLocaleString('id-ID');
+            document.getElementById('inrush-sesi-count').textContent = addonsState.inrush ? sesiInrushValid : totalSesi;
+            document.getElementById('preview-inrush').textContent = (sessionAddonRates.inrush * (addonsState.inrush ? sesiInrushValid : totalSesi)).toLocaleString('id-ID');
+
+            // 1. Tarif dasar tebar
+            const hargaDasarTotal = getBaseValue(grup, hari, currentMode) * freq;
+
+            // 2. Fee berbasis total sesi (Foto, Record, Inrush) - dihitung tepat sekali tanpa ganda
+            const totalSessionAddonFee = feeFoto + feeRecord + feeInrush;
+
+            // 3. Fee ketentuan lama (Store, Bervideo, Fee 1821+)
+            let totalFlatAddonFee = 0;
             let activeAddonsList = [];
-            for (let key in addonsState) {
-                if (addonsState[key]) {
-                    totalAddonFee += addonFees[key];
-                    if (key === 'fee1821') {
-                        activeAddonsList.push('Fee 1821+');
-                    } else {
-                        activeAddonsList.push(key.charAt(0).toUpperCase() + key.slice(1));
-                    }
-                }
+
+            if (addonsState.foto) activeAddonsList.push(`Foto (${totalSesi} sesi = +${feeFoto.toLocaleString('id-ID')})`);
+            if (addonsState.record) activeAddonsList.push(`Record (${totalSesi} sesi = +${feeRecord.toLocaleString('id-ID')})`);
+            if (addonsState.inrush) activeAddonsList.push(`Inrush (${sesiInrushValid} sesi = +${feeInrush.toLocaleString('id-ID')})`);
+
+            if (addonsState.store) {
+                totalFlatAddonFee += flatAddonFees.store;
+                activeAddonsList.push(`Store (+${flatAddonFees.store})`);
+            }
+            if (addonsState.bervideo) {
+                totalFlatAddonFee += flatAddonFees.bervideo;
+                activeAddonsList.push(`Bervideo (+${flatAddonFees.bervideo})`);
+            }
+            if (addonsState.fee1821) {
+                totalFlatAddonFee += flatAddonFees.fee1821;
+                activeAddonsList.push(`Fee 1821+ (+${flatAddonFees.fee1821})`);
             }
 
-            let hargaFinal = totalNilai + totalAddonFee;
+            const hargaFinal = hargaDasarTotal + totalSessionAddonFee + totalFlatAddonFee;
 
-            // Tampilkan hasil format angka ke dalam elemen HTML
+            // Tampilkan hasil akhir
             document.getElementById('result-price').textContent = hargaFinal.toLocaleString('id-ID');
             
-            // Format teks detail agar lebih rapi
-            let detailText = `${currentMode.toUpperCase()} | ${freq}× Sebar | Grup ${grup} | ${hari} Hari`;
-            
-            if (activeAddonsList.length > 0) {
-                detailText += ` • Add-on: ${activeAddonsList.join(', ')}`;
+            let detailText = `${currentMode.toUpperCase()} • ${hari} Hari × ${freq} Sesi (${totalSesi} Total Sesi) • Grup ${grup}`;
+            document.getElementById('result-detail').textContent = detailText;
+
+            // Render rincian perhitungan baris demi baris
+            const breakdownContainer = document.getElementById('breakdown-container');
+            let breakdownHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-400">Tarif Dasar (${currentMode.toUpperCase()}, ${grup} grup, ${hari}H × ${freq} sesi)</span>
+                    <span class="font-semibold text-slate-200">${hargaDasarTotal.toLocaleString('id-ID')}</span>
+                </div>
+            `;
+
+            if (addonsState.foto) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-emerald-300/90">
+                        <span>Fee Foto (50 × ${totalSesi} sesi)</span>
+                        <span class="font-semibold">+${feeFoto.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }
+            if (addonsState.record) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-emerald-300/90">
+                        <span>Fee Record (100 × ${totalSesi} sesi)</span>
+                        <span class="font-semibold">+${feeRecord.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }
+            if (addonsState.inrush) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-emerald-300/90">
+                        <span>Fee Inrush (100 × ${sesiInrushValid} sesi)</span>
+                        <span class="font-semibold">+${feeInrush.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }
+            if (addonsState.store) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span>Fee Store</span>
+                        <span class="font-semibold">+${flatAddonFees.store.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }
+            if (addonsState.bervideo) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span>Fee Bervideo</span>
+                        <span class="font-semibold">+${flatAddonFees.bervideo.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            }
+            if (addonsState.fee1821) {
+                breakdownHTML += `
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span>Fee 1821+</span>
+                        <span class="font-semibold">+${flatAddonFees.fee1821.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
             }
 
-            document.getElementById('result-detail').textContent = detailText;
+            breakdownContainer.innerHTML = breakdownHTML;
         }
+
+        // =========================================
+        // ======== TABEL REFERENSI & SALIN ========
+        // =========================================
 
         function toggleTable() {
             const modal = document.getElementById('modal-table');
             modal.classList.toggle('hidden');
-            if(!modal.classList.contains('hidden')) {
-                document.getElementById('modal-title-text').textContent = `Tabel Tarif Referensi (${currentMode.toUpperCase()} - ${currentFreq}× Sebar)`;
+            if (!modal.classList.contains('hidden')) {
+                document.getElementById('modal-title-text').textContent = `Tabel Tarif Dasar (${currentMode.toUpperCase()} - ${currentFreq} Sesi/Hari)`;
                 populasiTabel();
             }
         }
@@ -423,13 +592,47 @@
                 tr.className = 'hover:bg-slate-700/60 transition-colors';
                 let html = `<td class="p-4 font-bold text-slate-200">${g}</td>`;
 
-                for(let h = 1; h <= 7; h++) {
+                for (let h = 1; h <= 7; h++) {
                     let val = getBaseValue(g, h, currentMode) * currentFreq;
                     html += `<td class="p-4">${val.toLocaleString('id-ID')}</td>`;
                 }
                 tr.innerHTML = html;
                 tbody.appendChild(tr);
             });
+        }
+
+        function copyRincian() {
+            const grup = getValidGrup();
+            const totalSesi = currentHari * currentFreq;
+            const totalPrice = document.getElementById('result-price').textContent;
+            const lines = [
+                `*RINCIAN TARIF TEBAR (${currentMode.toUpperCase()})*`,
+                `• Durasi & Sesi: ${currentHari} Hari × ${currentFreq} Sesi/hari = ${totalSesi} Total Sesi`,
+                `• Jumlah Grup: ${grup}`,
+            ];
+
+            if (addonsState.foto) lines.push(`• Fee Foto: 50 × ${totalSesi} sesi = ${(50 * totalSesi).toLocaleString('id-ID')}`);
+            if (addonsState.record) lines.push(`• Fee Record: 100 × ${totalSesi} sesi = ${(100 * totalSesi).toLocaleString('id-ID')}`);
+            if (addonsState.inrush) {
+                const sInrush = getValidInrushSesi(totalSesi);
+                lines.push(`• Fee Inrush: 100 × ${sInrush} sesi = ${(100 * sInrush).toLocaleString('id-ID')}`);
+            }
+            if (addonsState.store) lines.push(`• Fee Store: 100`);
+            if (addonsState.bervideo) lines.push(`• Fee Bervideo: 50`);
+            if (addonsState.fee1821) lines.push(`• Fee 1821+: 100`);
+
+            lines.push(`*Total Keseluruhan: ${totalPrice}*`);
+
+            const textArea = document.createElement('textarea');
+            textArea.value = lines.join('\n');
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+
+            const toast = document.getElementById('copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
         }
 
         // Jalankan Setup Awal
